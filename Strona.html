@@ -1,0 +1,1586 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Akinek</title>
+
+<style>
+/* Reset domyślnych marginesów i modelu pudełkowego. */
+*{box-sizing:border-box;margin:0;padding:0}
+
+/* Podstawowy wygląd całej strony. */
+body{
+    background:#080808;
+    color:white;
+    font-family:Arial,sans-serif;
+    min-height:100vh;
+}
+
+/* Pasek nawigacji i przyciski zakładek. */
+nav{
+    display:flex;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:10px;
+    padding:25px 20px;
+    position:relative;
+}
+
+nav button:last-child{
+    margin-left:auto;
+    background:#202020;
+    border-color:#555;
+    color:white;
+}
+
+button{
+    cursor:pointer;
+    background:#151515;
+    color:#aaa;
+    border:1px solid #303030;
+    border-radius:9px;
+    padding:13px 20px;
+    font-weight:bold;
+    transition:.2s;
+}
+
+button:hover,button.active{
+    background:#292929;
+    color:white;
+    border-color:#777;
+}
+
+/* Profil autora wyświetlany pod nawigacją. */
+.profile{
+    display:flex;
+    align-items:center;
+    flex-direction:column;
+    margin-top:25px;
+}
+
+.avatar{
+    width:125px;
+    height:125px;
+    border-radius:50%;
+    border:3px solid #444;
+    background:#191919;
+    overflow:hidden;
+}
+
+.avatar img{
+    width:100%;
+    height:100%;
+    object-fit:cover;
+}
+
+.profile h1{
+    margin-top:15px;
+    letter-spacing:3px;
+}
+
+.profile p{
+    color:#777;
+    margin-top:7px;
+}
+
+/* Główny obszar treści i widoczność zakładek. */
+.content{
+    max-width:1000px;
+    margin:45px auto;
+    padding:15px;
+}
+
+.page{
+    display:none;
+    animation:show .3s;
+}
+
+.page.active{
+    display:block;
+}
+
+h2{
+    text-align:center;
+    font-size:28px;
+    letter-spacing:2px;
+}
+
+.subtitle{
+    text-align:center;
+    color:#777;
+    margin:10px 0 25px;
+}
+
+/* Linki do profili społecznościowych. */
+.socials{
+    display:flex;
+    justify-content:center;
+    gap:12px;
+    margin:25px 0 35px;
+}
+
+.social{
+    width:43px;
+    height:43px;
+    border-radius:9px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:#181818;
+    border:1px solid #333;
+    color:white;
+    text-decoration:none;
+    font-weight:bold;
+    transition:.2s;
+}
+
+.social:hover{
+    background:#333;
+    transform:translateY(-3px);
+}
+
+/* Siatka kart współprac i partnerów. */
+.cards{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:17px;
+}
+
+.card{
+    background:#121212;
+    border:1px solid #292929;
+    border-radius:13px;
+    padding:25px;
+    min-height:150px;
+    transition:.2s;
+}
+
+.card:hover{
+    border-color:#777;
+    transform:translateY(-3px);
+}
+
+.card h3{
+    margin-bottom:12px;
+}
+
+.card p{
+    color:#888;
+    font-size:14px;
+    line-height:1.5;
+}
+
+.panel{
+    background:#121212;
+    border:1px solid #292929;
+    padding:25px;
+    border-radius:13px;
+    margin-top:20px;
+}
+
+/* Układ statystyk w tabeli wyników. */
+.stats{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:18px;
+}
+
+.stat{
+    background:#151515;
+    border:1px solid #292929;
+    padding:23px;
+    border-radius:12px;
+}
+
+.stat h3{
+    color:#aaa;
+    margin-bottom:15px;
+}
+
+.number{
+    font-size:30px;
+    font-weight:bold;
+    margin:8px 0;
+}
+
+.stat p{
+    color:#888;
+    font-size:13px;
+    margin-top:8px;
+}
+
+@keyframes show{
+    from{opacity:0;transform:translateY(8px)}
+    to{opacity:1;transform:translateY(0)}
+}
+
+@media(max-width:650px){
+    .cards{grid-template-columns:repeat(2,1fr)}
+    .stats{grid-template-columns:1fr}
+    nav button{padding:11px 12px;font-size:11px}
+}
+
+@media(max-width:400px){
+    .cards{grid-template-columns:1fr}
+}
+
+/* Wygląd planszy gry Snake i przycisku startu. */
+#gameContainer{
+    text-align:center;
+}
+
+#gameBoard{
+    width:100%;
+    max-width:500px;
+    height:auto;
+    background:white;
+    border:3px solid #555;
+    border-radius:5px;
+}
+
+#scoreText{
+    font-size:35px;
+    font-weight:bold;
+    color:white;
+}
+
+#resetBtn{
+    padding:12px 25px;
+    background:#222;
+    color:white;
+    border:1px solid #555;
+    border-radius:8px;
+    cursor:pointer;
+}
+
+/* SKRZYNKI I EKWIPUNEK */
+
+/* Wspólny wygląd wirtualnego salda. */
+.wallet{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    background:#191919;
+    border:1px solid #444;
+    border-radius:12px;
+    padding:16px 20px;
+    margin:20px 0;
+    color:#aaa;
+}
+
+.wallet strong{
+    color:#7ee787;
+    font-size:23px;
+}
+
+/* Karty dostępnych skrzynek. */
+.case-grid{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:16px;
+    margin-top:22px;
+}
+
+.case-card{
+    background:#151515;
+    border:1px solid #333;
+    border-radius:13px;
+    padding:20px;
+    text-align:center;
+}
+
+.case-icon{
+    font-size:48px;
+    margin:10px 0 15px;
+}
+
+.case-card h3{
+    margin-bottom:8px;
+}
+
+.case-card p{
+    color:#888;
+    font-size:13px;
+    min-height:34px;
+}
+
+.case-price{
+    font-size:23px;
+    font-weight:bold;
+    margin:13px 0;
+    color:#eee;
+}
+
+.case-card button,
+.item-card button{
+    width:100%;
+    margin-top:10px;
+}
+
+/* Siatka przedmiotów dostępnych w wybranej skrzynce. */
+.loot-grid{
+    display:grid;
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:12px;
+    margin-top:18px;
+}
+
+.item-card{
+    background:#191919;
+    border:1px solid #444;
+    border-radius:10px;
+    padding:12px;
+    text-align:center;
+    min-width:0;
+}
+
+.item-card .item-art{
+    height:74px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:35px;
+    background:#101010;
+    border-radius:7px;
+    margin-bottom:10px;
+}
+
+.item-card h4{
+    font-size:13px;
+    overflow-wrap:anywhere;
+    margin-bottom:6px;
+}
+
+.item-card p{
+    font-size:12px;
+    color:#aaa;
+}
+
+.rarity-gray{border-color:#777}
+.rarity-blue{border-color:#3986d7}
+.rarity-purple{border-color:#a45be0}
+.rarity-gold{
+    border-color:#d6a72e;
+    background:#211b0d;
+}
+
+.rarity-label.gray{color:#aaa}
+.rarity-label.blue{color:#60a5fa}
+.rarity-label.purple{color:#c084fc}
+.rarity-label.gold{color:#fbbf24}
+
+#lootPool{
+    display:none;
+    margin-top:24px;
+}
+
+#lootMessage{
+    color:#aaa;
+    text-align:center;
+    margin-top:12px;
+    min-height:20px;
+}
+
+/* Siatka przedmiotów zapisanych w ekwipunku. */
+.inventory-grid{
+    display:grid;
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:12px;
+    margin-top:18px;
+}
+
+.inventory-empty{
+    color:#888;
+    text-align:center;
+    padding:30px 10px;
+    background:#151515;
+    border:1px dashed #444;
+    border-radius:10px;
+}
+
+@media(max-width:650px){
+    .case-grid{grid-template-columns:1fr}
+    .loot-grid,.inventory-grid{
+        grid-template-columns:repeat(2,minmax(0,1fr))
+    }
+    .wallet{
+        align-items:flex-start;
+        flex-direction:column;
+    }
+}
+
+/* Okno i animacja ruletki skrzynki. */
+.roulette-wrap{
+    display:none;
+    position:relative;
+    overflow:hidden;
+    width:100%;
+    margin:25px 0;
+    padding:15px 0;
+    background:#080808;
+    border:1px solid #444;
+    border-radius:12px;
+}
+
+.roulette-wrap.active{
+    display:block;
+}
+
+.roulette-marker{
+    position:absolute;
+    z-index:2;
+    left:50%;
+    top:0;
+    bottom:0;
+    width:3px;
+    background:#fbbf24;
+    box-shadow:0 0 12px #fbbf24;
+    transform:translateX(-50%);
+}
+
+.roulette-track{
+    display:flex;
+    gap:10px;
+    width:max-content;
+    transform:translateX(0);
+}
+
+.roulette-item{
+    flex:0 0 132px;
+    padding:12px 8px;
+    text-align:center;
+    background:#191919;
+    border:2px solid #555;
+    border-radius:10px;
+}
+
+.roulette-item .item-art{
+    font-size:35px;
+    margin-bottom:10px;
+}
+
+.roulette-item h4{
+    font-size:12px;
+    min-height:28px;
+}
+
+.roulette-item p{
+    font-size:11px;
+    color:#aaa;
+    margin-top:5px;
+}
+
+#openCaseButton{
+    display:block;
+    width:100%;
+    margin-top:20px;
+    background:#252525;
+    color:white;
+    border:1px solid #a45be0;
+}
+
+#openCaseButton:disabled{
+    opacity:.5;
+    cursor:not-allowed;
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- Nawigacja pomiędzy głównymi zakładkami strony. -->
+<nav>
+    <button class="active" onclick="showPage('main',this)">MAIN</button>
+    <button onclick="showPage('skrzynki',this)">SKRZYNKI</button>
+    <button onclick="showPage('inventory',this)">EKWIPUNEK</button>
+    <button onclick="showPage('snake',this)">SNAKE</button>
+    <button onclick="showPage('tabela',this)">TABELA WYNIKÓW</button>
+    <button onclick="showPage('login',this)">LOGIN</button>
+</nav>
+
+<!-- Nagłówek profilu Akinek. -->
+<div class="profile">
+    <div class="avatar">
+        <img src="avatar.png" alt="Avatar Akinek">
+    </div>
+    <h1>Akinek</h1>
+    <p>Jedna biografia, wiele życiorysów</p>
+</div>
+
+<!-- Główna zawartość strony; każda zakładka jest osobną sekcją .page. -->
+<main class="content">
+
+<!-- MAIN -->
+<section class="page active" id="main">
+    <h2>MAIN</h2>
+    <p class="subtitle">Znajdź mnie w social media</p>
+
+    <div class="socials">
+        <a class="social" href="https://discord.gg/cUw3zmJ6dH" target="_blank" rel="noopener noreferrer">DC</a>
+        <a class="social" href="https://instagram.com" target="_blank" rel="noopener noreferrer">IG</a>
+        <a class="social" href="https://youtube.com" target="_blank" rel="noopener noreferrer">YT</a>
+        <a class="social" href="https://tiktok.com" target="_blank" rel="noopener noreferrer">TT</a>
+    </div>
+
+    <h2>WSPÓŁPRACE</h2>
+    <p class="subtitle">Partnerzy i współpracownicy</p>
+
+    <div class="cards">
+        <a class="card" href="https://dmarket.com/?ref=Fd9aeSpyl"
+        target="_blank" rel="noopener noreferrer"
+        style="text-decoration:none;color:white;display:block;">
+            <h3>🛒 DMarket</h3>
+            <p>Odwiedź stronę partnera</p>
+        </a>
+
+        <a class="card" href="https://g4skins.com/ref/Akinek"
+        target="_blank" rel="noopener noreferrer"
+        style="text-decoration:none;color:white;display:block;">
+            <h3>🎨 G4Skins</h3>
+            <p>+5% przy doładowaniu</p>
+        </a>
+
+        <a class="card" href="https://pirateswap.com/?ref=akinek"
+        target="_blank" rel="noopener noreferrer"
+        style="text-decoration:none;color:white;display:block;">
+            <h3>🏴‍☠️ PirateSwap</h3>
+            <p>+35% przy doładowaniu</p>
+        </a>
+
+        <div class="card"><h3>Współpraca 04</h3><p>Wkrótce...</p></div>
+        <div class="card"><h3>Współpraca 05</h3><p>Wkrótce...</p></div>
+        <div class="card"><h3>Współpraca 06</h3><p>Wkrótce...</p></div>
+    </div>
+</section>
+
+<!-- SNAKE -->
+<section class="page" id="snake">
+    <h2>SNAKE</h2>
+    <p class="subtitle">Zagraj i pobij swój rekord!</p>
+
+    <div class="panel" id="gameContainer">
+        <canvas id="gameBoard" width="500" height="500"></canvas>
+
+        <p style="margin:15px 0;color:#aaa">
+            WYNIK: <span id="scoreText">0</span>
+        </p>
+
+        <button id="resetBtn">Graj</button>
+
+        <p style="color:#888;margin-top:12px">
+            MagicGame Presents: Snake
+        </p>
+    </div>
+</section>
+
+<!-- SKRZYNKI -->
+<section class="page" id="skrzynki">
+    <h2>SKRZYNKI</h2>
+    <p class="subtitle">Wybierz swoją skrzynkę</p>
+
+    <div class="wallet">
+        <div>
+            <div style="font-size:12px;letter-spacing:1px">
+                TWOJE WIRTUALNE SALDO
+            </div>
+            <strong id="caseBalance">500 zł</strong>
+        </div>
+        <div style="color:#777;font-size:12px">
+            Punkty strony Akinek
+        </div>
+    </div>
+
+    <div class="case-grid">
+        <div class="case-card">
+            <div class="case-icon">📦</div>
+            <h3>BASIC</h3>
+            <p>Podstawowy zestaw 7 przedmiotów</p>
+            <div class="case-price">0 zł</div>
+            <button onclick="showLootPool('basic')">Wybierz</button>
+        </div>
+
+        <div class="case-card">
+            <div class="case-icon">🧰</div>
+            <h3>PREMIUM</h3>
+            <p>Rozszerzony zestaw 7 przedmiotów</p>
+            <div class="case-price">100 zł</div>
+            <button onclick="showLootPool('premium')">Wybierz</button>
+        </div>
+
+        <div class="case-card">
+            <div class="case-icon">💎</div>
+            <h3>LEGENDARY</h3>
+            <p>Ekskluzywny zestaw 7 przedmiotów</p>
+            <div class="case-price">250 zł</div>
+            <button onclick="showLootPool('legendary')">Wybierz</button>
+        </div>
+    </div>
+
+    <div class="panel" id="lootPool">
+        <h3 id="lootTitle">WYBIERZ PRZEDMIOT</h3>
+        <p style="color:#888;margin-top:8px">
+    Kliknij OTWÓRZ SKRZYNKĘ i zobacz animację!
+</p>
+
+<button id="openCaseButton" onclick="openCase()">
+    📦 OTWÓRZ SKRZYNKĘ
+</button>
+
+<div class="roulette-wrap" id="rouletteWrap">
+    <div class="roulette-marker"></div>
+    <div class="roulette-track" id="rouletteTrack"></div>
+</div>
+
+<div class="loot-grid" id="lootGrid"></div>
+
+<p id="lootMessage">Najpierw wybierz skrzynkę.</p>
+    </div>
+</section>
+
+<!-- EKWIPUNEK -->
+<section class="page" id="inventory">
+    <h2>EKWIPUNEK</h2>
+    <p class="subtitle">Twoje zdobyte przedmioty</p>
+
+    <div class="wallet">
+        <div>
+            <div style="font-size:12px;letter-spacing:1px">
+                TWOJE WIRTUALNE SALDO
+            </div>
+            <strong id="inventoryBalance">500 zł</strong>
+        </div>
+        <div style="color:#777;font-size:12px">
+            Punkty strony Akinek
+        </div>
+    </div>
+
+    <div class="panel">
+        <h3>Twoje przedmioty</h3>
+        <p style="color:#888;margin-top:8px">
+            Przedmioty zdobyte ze skrzynek są zapisywane w tym miejscu.
+        </p>
+        <div id="inventoryGrid" class="inventory-grid"></div>
+    </div>
+</section>
+
+<!-- TABELA -->
+<section class="page" id="tabela">
+    <h2>TABELA WYNIKÓW</h2>
+    <p class="subtitle">Twoje statystyki i osiągnięcia</p>
+
+    <div class="stats">
+        <div class="stat">
+            <h3>🐍 SNAKE</h3>
+            <p>Najlepszy wynik</p>
+            <div class="number" id="snakeBest">0</div>
+            <p>Ostatni wynik: <span id="snakeLast">0</span></p>
+            <p>Liczba gier: <span id="snakeGames">0</span></p>
+        </div>
+
+        <div class="stat">
+            <h3>📦 SKRZYNKI</h3>
+            <p>Otwarte skrzynki</p>
+            <div class="number" id="boxesOpened">0</div>
+            <p>Stan konta: <span id="money">500</span> zł</p>
+            <p>Wartość zdobytych przedmiotów: <span id="itemsValue">0</span> zł</p>
+        </div>
+    </div>
+
+    <div class="panel">
+        <h3>STATYSTYKI</h3>
+        <p style="color:#888;margin-top:12px">
+            Wyniki Snake i skrzynek będą prezentowane w tym miejscu.
+        </p>
+    </div>
+</section>
+
+<!-- LOGIN – BEZ ZMIAN -->
+<section class="page" id="login">
+    <h2>LOGIN</h2>
+    <p class="subtitle">System logowania</p>
+
+    <div class="panel" style="text-align:center;padding:60px 20px;">
+        <h1 style="font-size:35px;letter-spacing:4px;">
+            WKRÓTCE...
+        </h1>
+        <p style="color:#777;margin-top:15px;">
+            System logowania jest aktualnie w przygotowaniu.
+        </p>
+    </div>
+</section>
+
+</main>
+
+<!-- Skrypt JavaScript obsługujący zakładki, statystyki, skrzynki, ekwipunek i Snake. -->
+<script>
+
+// ZMIANA ZAKŁADEK: pokazuje wybraną sekcję i zaznacza aktywny przycisk.
+function showPage(id,button){
+    document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+    document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+
+    document.getElementById(id).classList.add('active');
+    button.classList.add('active');
+}
+
+
+// STATYSTYKI I LOCAL STORAGE: domyślne wartości oraz odczyt zapisanych danych.
+
+const defaultStats = {
+    snakeBest: 0,
+    snakeLast: 0,
+    snakeGames: 0,
+    boxesOpened: 0,
+    money: 500,
+    itemsValue: 0
+};
+
+let stats;
+let inventory;
+
+try {
+    const savedStats = JSON.parse(
+        localStorage.getItem("akinekStats") || "null"
+    );
+
+    stats = savedStats
+        ? {...defaultStats,...savedStats}
+        : {...defaultStats};
+
+    inventory = JSON.parse(
+        localStorage.getItem("akinekInventory") || "[]"
+    );
+
+    if (!Array.isArray(inventory)) inventory = [];
+
+} catch(error) {
+    stats = {...defaultStats};
+    inventory = [];
+}
+
+
+// ZAPIS DANYCH
+
+function saveStats(){
+    localStorage.setItem(
+        "akinekStats",
+        JSON.stringify(stats)
+    );
+
+    localStorage.setItem(
+        "akinekInventory",
+        JSON.stringify(inventory)
+    );
+}
+
+
+// AKTUALIZACJA STATYSTYK
+
+function updateStats(){
+
+    Object.keys(stats).forEach(key=>{
+        const element = document.getElementById(key);
+
+        if(element){
+            element.textContent = stats[key];
+        }
+    });
+
+    document.getElementById("caseBalance").textContent =
+        stats.money + " zł";
+
+    document.getElementById("inventoryBalance").textContent =
+        stats.money + " zł";
+
+    renderInventory();
+}
+
+
+// ZAPIS WYNIKU SNAKE
+
+function saveSnakeResult(score){
+
+    stats.snakeLast = score;
+    stats.snakeGames++;
+
+    stats.snakeBest = Math.max(
+        stats.snakeBest,
+        score
+    );
+
+    saveStats();
+    updateStats();
+}
+
+
+// SYSTEM SKRZYNEK: definicje trzech skrzynek i ich pul przedmiotów.
+
+const caseData = {
+
+    basic: {
+        name: "BASIC",
+        price: 0,
+
+        items: [
+            {name:"Stary emblemat",rarity:"gray",label:"Szary",value:5,icon:"⬜"},
+            {name:"Naklejka Pixel",rarity:"gray",label:"Szary",value:8,icon:"🔳"},
+            {name:"Błękitny nóż",rarity:"blue",label:"Niebieski",value:15,icon:"🔹"},
+            {name:"Cyber-karta",rarity:"blue",label:"Niebieski",value:20,icon:"🧊"},
+            {name:"Fioletowy kryształ",rarity:"purple",label:"Fioletowy",value:35,icon:"🔮"},
+            {name:"Neonowy emblemat",rarity:"purple",label:"Fioletowy",value:45,icon:"🟣"},
+            {name:"Złoty Akinek",rarity:"gold",label:"Złoty",value:100,icon:"👑"}
+        ]
+    },
+
+    premium: {
+        name: "PREMIUM",
+        price: 100,
+
+        items: [
+            {name:"Szara maska",rarity:"gray",label:"Szary",value:10,icon:"🎭"},
+            {name:"Stalowa naklejka",rarity:"gray",label:"Szary",value:15,icon:"⬜"},
+            {name:"Niebieski glitch",rarity:"blue",label:"Niebieski",value:35,icon:"🔷"},
+            {name:"Lodowy emblemat",rarity:"blue",label:"Niebieski",value:45,icon:"🧊"},
+            {name:"Fioletowy portal",rarity:"purple",label:"Fioletowy",value:75,icon:"🌀"},
+            {name:"Widmo",rarity:"purple",label:"Fioletowy",value:90,icon:"🌌"},
+            {name:"Złota korona",rarity:"gold",label:"Złoty",value:200,icon:"👑"}
+        ]
+    },
+
+    legendary: {
+        name: "LEGENDARY",
+        price: 250,
+
+        items: [
+            {name:"Popielaty znak",rarity:"gray",label:"Szary",value:20,icon:"⬜"},
+            {name:"Stalowy relikt",rarity:"gray",label:"Szary",value:30,icon:"⚙️"},
+            {name:"Błękitna fala",rarity:"blue",label:"Niebieski",value:60,icon:"🌊"},
+            {name:"Mroźny znak",rarity:"blue",label:"Niebieski",value:75,icon:"❄️"},
+            {name:"Fioletowa aura",rarity:"purple",label:"Fioletowy",value:125,icon:"💜"},
+            {name:"Kosmiczny rdzeń",rarity:"purple",label:"Fioletowy",value:160,icon:"🌠"},
+            {name:"Relikt Akinek",rarity:"gold",label:"Złoty",value:400,icon:"🏆"}
+        ]
+    }
+
+};
+
+
+let selectedCase = null;
+
+
+// WYŚWIETLANIE PULI PRZEDMIOTÓW
+
+function showLootPool(caseId){
+
+    const chosenCase = caseData[caseId];
+
+    if(!chosenCase) return;
+
+    selectedCase = caseId;
+
+    document.getElementById("lootPool").style.display = "block";
+
+    document.getElementById("lootTitle").textContent =
+        chosenCase.name + " — OTWIERANIE SKRZYNKI";
+
+    document.getElementById("lootMessage").textContent =
+        "Kliknij przycisk, aby rozpocząć animację.";
+
+    document.getElementById("rouletteWrap").classList.remove("active");
+
+    document.getElementById("openCaseButton").disabled = false;
+
+    document.getElementById("lootGrid").innerHTML =
+        chosenCase.items.map(item=>`
+
+            <div class="item-card rarity-${item.rarity}">
+
+                <div class="item-art">${item.icon}</div>
+
+                <h4>${item.name}</h4>
+
+                <p class="rarity-label ${item.rarity}">
+                    ${item.label}
+                </p>
+
+                <p>Wartość: ${item.value} zł</p>
+
+            </div>
+
+        `).join("");
+
+    document.getElementById("lootPool").scrollIntoView({
+        behavior:"smooth",
+        block:"start"
+    });
+}
+
+// WYBRANIE PRZEDMIOTU
+
+let openingInProgress = false;
+
+let caseOpenCounters = {};
+
+try{
+    caseOpenCounters = JSON.parse(
+        localStorage.getItem("akinekCaseCounters") || "{}"
+    );
+}catch(error){
+    caseOpenCounters = {};
+}
+
+function openCase(){
+
+    if(!selectedCase || openingInProgress) return;
+
+    const chosenCase = caseData[selectedCase];
+
+    if(!chosenCase) return;
+
+    if(stats.money < chosenCase.price) return;
+
+    stats.money -= chosenCase.price;
+
+    openingInProgress = true;
+
+    const button = document.getElementById("openCaseButton");
+    const roulette = document.getElementById("rouletteWrap");
+    const track = document.getElementById("rouletteTrack");
+
+    button.disabled = true;
+
+    // Numer kolejnego przedmiotu w cyklu tej skrzynki
+    const counter = caseOpenCounters[selectedCase] || 0;
+
+    // Każdy z 7 przedmiotów pojawia się po kolei
+    const winningIndex = counter % chosenCase.items.length;
+
+    caseOpenCounters[selectedCase] = counter + 1;
+
+    localStorage.setItem(
+        "akinekCaseCounters",
+        JSON.stringify(caseOpenCounters)
+    );
+
+    const targetPosition = 24;
+
+    const offset = (
+        winningIndex - (targetPosition % chosenCase.items.length)
+        + chosenCase.items.length
+    ) % chosenCase.items.length;
+
+    let reelHTML = "";
+
+    for(let i = 0; i < 30; i++){
+
+        const itemIndex =
+            (i + offset) % chosenCase.items.length;
+
+        const item = chosenCase.items[itemIndex];
+
+        reelHTML += `
+            <div class="roulette-item rarity-${item.rarity}">
+                <div class="item-art">${item.icon}</div>
+                <h4>${item.name}</h4>
+                <p>${item.label}</p>
+                <p>${item.value} zł</p>
+            </div>
+        `;
+    }
+
+    track.innerHTML = reelHTML;
+
+    roulette.classList.add("active");
+
+    document.getElementById("lootMessage").textContent =
+        "Skrzynka się otwiera...";
+
+    track.style.transition = "none";
+    track.style.transform = "translateX(0px)";
+
+    // Obliczenie miejsca zatrzymania ruletki
+    requestAnimationFrame(()=>{
+
+        const viewport = roulette.clientWidth;
+
+        const itemWidth = 142;
+
+        const distance =
+            targetPosition * itemWidth
+            + 66
+            - viewport / 2;
+
+        track.style.transition =
+            "transform 5s cubic-bezier(0.08, 0.72, 0.12, 1)";
+
+        track.style.transform =
+            `translateX(-${distance}px)`;
+
+    });
+
+    // Dodanie nagrody po zakończeniu animacji
+    setTimeout(()=>{
+
+        const item = chosenCase.items[winningIndex];
+
+        inventory.push({
+
+            id: Date.now() + "-" + Math.random().toString(16).slice(2),
+
+            name: item.name,
+
+            rarity: item.rarity,
+
+            label: item.label,
+
+            value: item.value,
+
+            icon: item.icon,
+
+            from: chosenCase.name
+
+        });
+
+        stats.boxesOpened++;
+        stats.itemsValue += item.value;
+
+        // SALDO POZOSTAJE BEZ ZMIAN
+        saveStats();
+        updateStats();
+
+        document.getElementById("lootMessage").textContent =
+            "🎉 Zdobyto: " + item.name +
+            " — " + item.value + " zł!";
+
+        button.disabled = false;
+        openingInProgress = false;
+
+    }, 5300);
+}
+
+
+// SPRZEDAWANIE PRZEDMIOTÓW
+
+function sellItem(itemId){
+
+    const index = inventory.findIndex(
+        item => item.id === itemId
+    );
+
+    if(index === -1) return;
+
+    const item = inventory[index];
+
+    // Dodaj wartość przedmiotu do salda
+    stats.money += item.value;
+
+    // Usuń przedmiot z ekwipunku
+    inventory.splice(index, 1);
+
+    // Zapisz zmiany
+    saveStats();
+    updateStats();
+}
+
+
+// EKWIPUNEK: wyświetla zapisane przedmioty i umożliwia ich sprzedaż za punkty.
+
+function renderInventory(){
+
+    const container = document.getElementById("inventoryGrid");
+
+    if(!container) return;
+
+    if(inventory.length === 0){
+
+        container.innerHTML = `
+            <div class="inventory-empty" style="grid-column:1/-1">
+                Twój ekwipunek jest pusty.
+            </div>
+        `;
+
+        return;
+    }
+
+    container.innerHTML = inventory.map(item=>`
+
+        <div class="item-card rarity-${item.rarity}">
+
+            <div class="item-art">
+                ${item.icon}
+            </div>
+
+            <h4>${item.name}</h4>
+
+            <p class="rarity-label ${item.rarity}">
+                ${item.label}
+            </p>
+
+            <p>Wartość: ${item.value} zł</p>
+
+            <p>Ze skrzynki: ${item.from}</p>
+
+            <button onclick="sellItem('${item.id}')">
+                SPRZEDAJ ZA ${item.value} zł
+            </button>
+
+        </div>
+
+    `).join("");
+}
+
+
+// WCZYTANIE ZAPISANYCH STATYSTYK
+
+updateStats();
+
+
+// =====================================
+//              GRA SNAKE: logika planszy, ruchu, punktacji i końca gry.
+// =====================================
+
+const gameBoard = document.getElementById("gameBoard");
+
+const ctx = gameBoard.getContext("2d");
+
+const scoreText = document.getElementById("scoreText");
+
+const resetBtn = document.getElementById("resetBtn");
+
+const gameWidth = gameBoard.width;
+
+const gameHeight = gameBoard.height;
+
+const unitSize = 25;
+
+
+let running = false;
+
+let gameStarted = false;
+
+let xVelocity = unitSize;
+
+let yVelocity = 0;
+
+let foodX;
+
+let foodY;
+
+let score = 0;
+
+let gameTimer = null;
+
+let resultSaved = false;
+
+let snake = [];
+
+
+// RESET GRY
+
+function resetGame(){
+
+    clearTimeout(gameTimer);
+
+    score = 0;
+
+    xVelocity = unitSize;
+
+    yVelocity = 0;
+
+    snake = [
+
+        {x:100,y:0},
+        {x:75,y:0},
+        {x:50,y:0},
+        {x:25,y:0},
+        {x:0,y:0}
+
+    ];
+
+    resultSaved = false;
+
+    running = true;
+
+    gameStarted = true;
+
+    scoreText.textContent = score;
+
+    createFood();
+
+    nextTick();
+
+}
+
+
+// URUCHAMIANIE GRY
+
+function startGame(){
+
+    if(running) return;
+
+    resetGame();
+
+}
+
+
+// KLIKNIĘCIE PLANSZY
+
+gameBoard.addEventListener("click",function(){
+
+    if(!running){
+
+        startGame();
+
+    }
+
+});
+
+
+// ENTER URUCHAMIA GRĘ
+
+document.addEventListener("keydown",function(event){
+
+    if(event.key === "Enter" && !running){
+
+        event.preventDefault();
+
+        startGame();
+
+    }
+
+});
+
+
+// TWORZENIE JEDZENIA
+
+function createFood(){
+
+    do{
+
+        foodX = Math.floor(
+            Math.random() * (gameWidth / unitSize)
+        ) * unitSize;
+
+        foodY = Math.floor(
+            Math.random() * (gameHeight / unitSize)
+        ) * unitSize;
+
+    }while(
+        snake.some(part=>
+            part.x === foodX && part.y === foodY
+        )
+    );
+
+}
+
+
+// GŁÓWNA PĘTLA GRY
+
+function nextTick(){
+
+    if(!running) return;
+
+    gameTimer = setTimeout(()=>{
+
+        clearBoard();
+
+        drawFood();
+
+        moveSnake();
+
+        drawSnake();
+
+        checkGameOver();
+
+        if(running){
+
+            nextTick();
+
+        }else{
+
+            displayGameOver();
+
+        }
+
+    },75);
+
+}
+
+
+// CZYSZCZENIE PLANSZY
+
+function clearBoard(){
+
+    ctx.fillStyle = "white";
+
+    ctx.fillRect(0,0,gameWidth,gameHeight);
+
+}
+
+
+// RYSOWANIE JEDZENIA
+
+function drawFood(){
+
+    ctx.fillStyle = "red";
+
+    ctx.fillRect(foodX,foodY,unitSize,unitSize);
+
+}
+
+
+// RUCH WĘŻA
+
+function moveSnake(){
+
+    const head = {
+
+        x: snake[0].x + xVelocity,
+
+        y: snake[0].y + yVelocity
+
+    };
+
+    snake.unshift(head);
+
+    if(head.x === foodX && head.y === foodY){
+
+        score++;
+
+        scoreText.textContent = score;
+
+        createFood();
+
+    }else{
+
+        snake.pop();
+
+    }
+
+}
+
+
+// RYSOWANIE WĘŻA
+
+function drawSnake(){
+
+    ctx.fillStyle = "lightgreen";
+
+    ctx.strokeStyle = "black";
+
+    snake.forEach(part=>{
+
+        ctx.fillRect(
+            part.x,
+            part.y,
+            unitSize,
+            unitSize
+        );
+
+        ctx.strokeRect(
+            part.x,
+            part.y,
+            unitSize,
+            unitSize
+        );
+
+    });
+
+}
+
+
+// STEROWANIE
+
+function changeDirection(event){
+
+    if(!running) return;
+
+    const key = event.key.toLowerCase();
+
+    if([
+        "arrowup",
+        "arrowdown",
+        "arrowleft",
+        "arrowright",
+        "w","a","s","d"
+    ].includes(key)){
+
+        event.preventDefault();
+
+    }
+
+
+    const goingUp = yVelocity === -unitSize;
+
+    const goingDown = yVelocity === unitSize;
+
+    const goingRight = xVelocity === unitSize;
+
+    const goingLeft = xVelocity === -unitSize;
+
+
+    // LEWO
+
+    if(
+        (key === "arrowleft" || key === "a")
+        && !goingRight
+    ){
+
+        xVelocity = -unitSize;
+
+        yVelocity = 0;
+
+    }
+
+
+    // PRAWO
+
+    if(
+        (key === "arrowright" || key === "d")
+        && !goingLeft
+    ){
+
+        xVelocity = unitSize;
+
+        yVelocity = 0;
+
+    }
+
+
+    // GÓRA
+
+    if(
+        (key === "arrowup" || key === "w")
+        && !goingDown
+    ){
+
+        xVelocity = 0;
+
+        yVelocity = -unitSize;
+
+    }
+
+
+    // DÓŁ
+
+    if(
+        (key === "arrowdown" || key === "s")
+        && !goingUp
+    ){
+
+        xVelocity = 0;
+
+        yVelocity = unitSize;
+
+    }
+
+}
+
+
+// KONIEC GRY
+
+function checkGameOver(){
+
+    const head = snake[0];
+
+    if(
+        head.x < 0 ||
+        head.x >= gameWidth ||
+        head.y < 0 ||
+        head.y >= gameHeight
+    ){
+
+        running = false;
+
+    }
+
+
+    for(let i=1;i<snake.length;i++){
+
+        if(
+            head.x === snake[i].x &&
+            head.y === snake[i].y
+        ){
+
+            running = false;
+
+        }
+
+    }
+
+}
+
+
+// EKRAN GAME OVER
+
+function displayGameOver(){
+
+    clearBoard();
+
+    drawSnake();
+
+    ctx.fillStyle = "black";
+
+    ctx.font = "bold 40px Arial";
+
+    ctx.textAlign = "center";
+
+    ctx.fillText(
+        "GAME OVER!",
+        gameWidth/2,
+        gameHeight/2
+    );
+
+
+    if(!resultSaved){
+
+        saveSnakeResult(score);
+
+        resultSaved = true;
+
+    }
+
+}
+
+
+// STEROWANIE
+
+document.addEventListener("keydown",changeDirection);
+
+
+// PRZYCISK GRAJ PONOWNIE
+
+resetBtn.addEventListener("click",startGame);
+
+
+// EKRAN STARTOWY
+
+function drawStartScreen(){
+
+    clearBoard();
+
+    ctx.fillStyle = "black";
+
+    ctx.textAlign = "center";
+
+    ctx.font = "bold 28px Arial";
+
+    ctx.fillText(
+        "Sterowanie: strzałki i WSAD",
+        250,
+        270
+    );
+
+}
+
+drawStartScreen();
+
+</script>
+
+<script src="dzwieki.js"></script> 
+
+</body>
+</html>
